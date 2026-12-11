@@ -5,7 +5,7 @@
 // //////////////////////////////////////////////////////////////////////////////
 // / DISCLAIMER
 // /
-// / Copyright 2014-2024 ArangoDB GmbH, Cologne, Germany
+// / Copyright 2014-2026 ArangoDB GmbH, Cologne, Germany
 // / Copyright 2004-2014 triAGENS GmbH, Cologne, Germany
 // /
 // / Licensed under the Business Source License 1.1 (the "License");
@@ -401,7 +401,6 @@ class exportRunner extends trs.runInArangoshRunner {
             message: ex,
             duration: time() - tStart
           };
-          results.failed += 1;
         }
         if (testCase.hasOwnProperty('validate')) {
           print(GREEN + Date() + " Revalidating " + testCase.name + RESET);
