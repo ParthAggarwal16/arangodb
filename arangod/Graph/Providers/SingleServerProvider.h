@@ -91,6 +91,15 @@ class SingleServerProvider {
               std::function<void(Step)> const& callback) -> void;  // index
   auto createNeighbourCursor(Step const& step, size_t position)
       -> std::unique_ptr<NeighbourCursor>;
+  auto recycleNeighbourCursor(
+      std::unique_ptr<SingleServerEdgeCursor<Step>> cursor) noexcept -> void {
+    // Keep at most one cursor for reuse across sequential traversal resets.
+    // A single slot avoids retaining one cursor for every queued vertex in a
+    // wide traversal.
+    if (_reusableNeighbourCursor == nullptr) {
+      _reusableNeighbourCursor = std::move(cursor);
+    }
+  }
   auto clear() -> void;
 
   void insertEdgeIntoResult(EdgeDocumentToken edge,
@@ -158,6 +167,7 @@ class SingleServerProvider {
 
   SingleServerNeighbourProvider<Step> _neighbours;
   aql::Ast* _ast = nullptr;  // ast from TraversalExecutor
+  std::unique_ptr<SingleServerEdgeCursor<Step>> _reusableNeighbourCursor;
 };
 }  // namespace graph
 }  // namespace arangodb

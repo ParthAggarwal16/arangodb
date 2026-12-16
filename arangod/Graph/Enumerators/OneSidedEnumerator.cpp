@@ -69,7 +69,11 @@ auto OneSidedEnumerator<Configuration>::initResultList() -> ResultList {
 }
 
 template<class Configuration>
-OneSidedEnumerator<Configuration>::~OneSidedEnumerator() = default;
+OneSidedEnumerator<Configuration>::~OneSidedEnumerator() {
+  // Neighbour cursors return their reusable edge cursor to the provider when
+  // destroyed. Clear the queue while the provider is still alive.
+  _queue.clear();
+}
 
 template<class Configuration>
 auto OneSidedEnumerator<Configuration>::destroyEngines() -> void {
