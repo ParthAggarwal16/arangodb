@@ -178,6 +178,7 @@ auto SingleServerProvider<Step>::createNeighbourCursor(Step const& step,
     -> std::unique_ptr<NeighbourCursor> {
   return std::make_unique<NeighbourCursor>(
       step, position, _ast, *this, _opts, _trx.get(), _monitor, _stats, _cache,
+      std::move(_reusableNeighbourCursor),
       aql::ExecutionBlock::DefaultBatchSize);
 }
 

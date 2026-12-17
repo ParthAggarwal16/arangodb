@@ -125,6 +125,23 @@ function bfsWideFanoutSuite() {
             });
             // hub (depth 0) + every leaf (depth 1); leaves have no outgoing edges.
             assertEqual(1 + size, result.length);
+        },
+
+        testTraversalResetsReuseNeighbourIndexCursor: function () {
+            const repetitions = 1000;
+            const query = `
+              FOR i IN 0..${repetitions - 1}
+                LET r = FIRST(
+                  FOR v, e, p IN 1..1 OUTBOUND @hub GRAPH @graph
+                    RETURN 1
+                )
+                RETURN r`;
+            const cursor = db._query(query, {hub: hub, graph: gn}, {profile: 2});
+            const result = cursor.toArray();
+            const stats = cursor.getExtra().stats;
+
+            assertEqual(repetitions, result.length);
+            assertTrue(stats.cursorsCreated < repetitions, JSON.stringify(stats));
         }
     };
 }

@@ -47,11 +47,13 @@ struct SingleServerNeighbourCursor {
                               ResourceMonitor& resourceMonitor,
                               std::shared_ptr<aql::TraversalStats> stats,
                               RefactoredTraverserCache& traverserCache,
+                              std::unique_ptr<SingleServerEdgeCursor<Step>> cursor,
                               uint64_t batchSize);
   SingleServerNeighbourCursor(SingleServerNeighbourCursor const&) = delete;
   SingleServerNeighbourCursor(SingleServerNeighbourCursor&&) = default;
   SingleServerNeighbourCursor& operator=(SingleServerNeighbourCursor const&) =
       delete;
+  ~SingleServerNeighbourCursor();
 
   /**
      Gives the next _batchSize neighbours for _currentStep

@@ -24,6 +24,7 @@
 
 #include "Graph/Cache/RefactoredTraverserCache.h"
 #include "Graph/Providers/BaseProviderOptions.h"
+#include "Graph/Providers/SingleServerProvider.h"
 #include "Graph/Steps/SingleServerProviderStep.h"
 #include "Logger/LogMacros.h"
 #include "Transaction/Helpers.h"
@@ -40,11 +41,17 @@ SingleServerNeighbourCursor<Step>::SingleServerNeighbourCursor(
     SingleServerProvider<Step>& provider, SingleServerBaseProviderOptions& opts,
     transaction::Methods* trx, ResourceMonitor& resourceMonitor,
     std::shared_ptr<aql::TraversalStats> stats,
-    RefactoredTraverserCache& traverserCache, uint64_t batchSize)
-    : _cursor{std::make_unique<SingleServerEdgeCursor<Step>>(
-          resourceMonitor, trx, opts.tmpVar(), opts.indexInformations().first,
-          opts.indexInformations().second, opts.expressionContext(),
-          /*requiresFullDocument*/ opts.hasWeightMethod(), opts.useCache())},
+    RefactoredTraverserCache& traverserCache,
+    std::unique_ptr<SingleServerEdgeCursor<Step>> cursor, uint64_t batchSize)
+    : _cursor{cursor != nullptr
+                  ? std::move(cursor)
+                  : std::make_unique<SingleServerEdgeCursor<Step>>(
+                        resourceMonitor, trx, opts.tmpVar(),
+                        opts.indexInformations().first,
+                        opts.indexInformations().second,
+                        opts.expressionContext(),
+                        /*requiresFullDocument*/ opts.hasWeightMethod(),
+                        opts.useCache())},
       _step{step},
       _position{position},
       _batchSize{batchSize},
@@ -57,6 +64,13 @@ SingleServerNeighbourCursor<Step>::SingleServerNeighbourCursor(
   _cursor->rearm(step.getVertex().getID(), step.getDepth(), *_stats);
   if (ast != nullptr) {
     _cursor->prepareIndexExpressions(ast);
+  }
+}
+
+template<class Step>
+SingleServerNeighbourCursor<Step>::~SingleServerNeighbourCursor() {
+  if (!_deletable) {
+    _provider.recycleNeighbourCursor(std::move(_cursor));
   }
 }
 
