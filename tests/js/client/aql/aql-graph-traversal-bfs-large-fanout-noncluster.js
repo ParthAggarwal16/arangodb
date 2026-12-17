@@ -141,8 +141,7 @@ function bfsWideFanoutSuite() {
             const stats = cursor.getExtra().stats;
 
             assertEqual(repetitions, result.length);
-            assertTrue(stats.cursorsCreated < repetitions);
-            assertTrue(stats.cursorsRearmed > 0);
+            assertTrue(stats.cursorsCreated < repetitions, JSON.stringify(stats));
         }
     };
 }

@@ -68,6 +68,9 @@ class CursorFifoQueue {
       _queue.clear();
     }
     if (!_continuationQueue.empty()) {
+      for (auto& cursor : _continuationQueue) {
+        cursor.get().markForDeletion();
+      }
       _resourceMonitor.decreaseMemoryUsage(_continuationQueue.size() *
                                            sizeof(CursorRef));
       _continuationQueue.clear();

@@ -24,6 +24,7 @@
 
 #include "Graph/Cache/RefactoredTraverserCache.h"
 #include "Graph/Providers/BaseProviderOptions.h"
+#include "Graph/Providers/SingleServerProvider.h"
 #include "Graph/Steps/SingleServerProviderStep.h"
 #include "Logger/LogMacros.h"
 #include "Transaction/Helpers.h"
@@ -68,7 +69,9 @@ SingleServerNeighbourCursor<Step>::SingleServerNeighbourCursor(
 
 template<class Step>
 SingleServerNeighbourCursor<Step>::~SingleServerNeighbourCursor() {
-  _provider.recycleNeighbourCursor(std::move(_cursor));
+  if (!_deletable) {
+    _provider.recycleNeighbourCursor(std::move(_cursor));
+  }
 }
 
 template<class Step>

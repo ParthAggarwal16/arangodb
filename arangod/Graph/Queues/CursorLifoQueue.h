@@ -54,6 +54,12 @@ class CursorLifoQueue {
 
   void clear() {
     if (!_queue.empty()) {
+      for (auto& item : _queue) {
+        if (std::holds_alternative<std::unique_ptr<Cursor>>(item)) {
+          auto& cursor = std::get<std::unique_ptr<Cursor>>(item);
+          cursor->markForDeletion();
+        }
+      }
       _resourceMonitor.decreaseMemoryUsage(_queue.size() * sizeof(Entry));
       _queue.clear();
     }
